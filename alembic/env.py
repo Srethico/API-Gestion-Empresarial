@@ -1,0 +1,83 @@
+import sys
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+sys.path.append(str(BASE_DIR))
+
+from app.database.base import Base
+from app import models
+
+
+from logging.config import fileConfig
+from sqlalchemy import engine_from_config, pool
+from alembic import context
+
+# --- IMPORTS IMPORTANTES ---
+# IMPORTA SOLO LA BASE, NO "Base" DESDE app.database (que causaba el error)
+import sys
+from pathlib import Path
+
+# Agrega el directorio raíz al PYTHONPATH para que Alembic encuentre app/
+BASE_DIR = Path(__file__).resolve().parents[1]
+sys.path.append(str(BASE_DIR))
+
+from app.database.base import Base
+from app import models  # Este archivo debe importar TODOS tus modelos
+
+# Importa TODOS los modelos para que Alembic los detecte
+# (aunque no los uses directo)
+from app.users import models as users_models
+from app.auth import models as auth_models
+from app.companies import models as companies_models
+from app.clients import models as clients_models
+from app.suppliers import models as suppliers_models
+from app.products import models as products_models
+from app.sales import models as sales_models
+from app.reports import service as reports_service  # si usa modelos
+# Agrega aquí más si creas nuevos módulos
+
+# -----------------------------
+
+config = context.config
+
+# Set up logging
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
+
+# 🔥 Metadatos que Alembic necesita para autogenerar migraciones
+target_metadata = Base.metadata
+
+
+def run_migrations_offline():
+    """Run migrations in 'offline' mode."""
+    url = config.get_main_option("sqlalchemy.url")
+    context.configure(
+        url=url,
+        target_metadata=target_metadata,
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+    )
+
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+def run_migrations_online():
+    """Run migrations in 'online' mode."""
+    connectable = engine_from_config(
+        config.get_section(config.config_ini_section),
+        prefix="sqlalchemy.",
+        poolclass=pool.NullPool,
+    )
+
+    with connectable.connect() as connection:
+        context.configure(connection=connection, target_metadata=target_metadata)
+
+        with context.begin_transaction():
+            context.run_migrations()
+
+
+if context.is_offline_mode():
+    run_migrations_offline()
+else:
+    run_migrations_online()
