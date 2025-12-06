@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.database.session import get_db
 from . import crud, schemas
 
-router = APIRouter(prefix="/clients", tags=["Clients"])
+router = APIRouter(tags=["Clients"])
 
 @router.get("/", response_model=list[schemas.ClientResponse])
 def list_clients(db: Session = Depends(get_db)):
@@ -33,3 +33,5 @@ def delete_client(client_id: int, db: Session = Depends(get_db)):
     if not deleted:
         raise HTTPException(status_code=404, detail="Cliente no encontrado")
     return {"message": "Cliente eliminado correctamente"}
+
+#Archivo Funcional

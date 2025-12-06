@@ -16,8 +16,9 @@ class ClientBase(BaseModel):
             raise ValueError('El teléfono debe tener al menos 10 dígitos')
         return v
 
-    class Config:
-        orm_mode = True
+    model_config = {
+    "from_attributes": True
+}
 
 class ClientCreate(ClientBase):
     pass

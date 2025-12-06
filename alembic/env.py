@@ -1,31 +1,20 @@
 import sys
 from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parents[1]
-sys.path.append(str(BASE_DIR))
-
-from app.database.base import Base
-from app import models
-
-
 from logging.config import fileConfig
-from sqlalchemy import engine_from_config, pool
-from alembic import context
 
-# --- IMPORTS IMPORTANTES ---
-# IMPORTA SOLO LA BASE, NO "Base" DESDE app.database (que causaba el error)
-import sys
-from pathlib import Path
-
-# Agrega el directorio raíz al PYTHONPATH para que Alembic encuentre app/
+# --- RUTA BASE PARA QUE ALEMBIC ENCUENTRE app/ ---
 BASE_DIR = Path(__file__).resolve().parents[1]
 sys.path.append(str(BASE_DIR))
 
-from app.database.base import Base
-from app import models  # Este archivo debe importar TODOS tus modelos
+# --- IMPORTS ALEMBIC ---
+from alembic import context
+from sqlalchemy import engine_from_config, pool
 
-# Importa TODOS los modelos para que Alembic los detecte
-# (aunque no los uses directo)
+# --- IMPORTAR LA BASE ---
+from app.database.base import Base
+
+# --- IMPORTAR TODOS LOS MODELOS ---
+# (Alembic NECESITA que estos imports existan)
 from app.users import models as users_models
 from app.auth import models as auth_models
 from app.companies import models as companies_models
@@ -33,21 +22,20 @@ from app.clients import models as clients_models
 from app.suppliers import models as suppliers_models
 from app.products import models as products_models
 from app.sales import models as sales_models
-from app.reports import service as reports_service  # si usa modelos
-# Agrega aquí más si creas nuevos módulos
 
-# -----------------------------
 
+# Si agregas más módulos, los importas aquí
+
+# --- METADATOS PARA ALEMBIC ---
 config = context.config
 
-# Set up logging
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# 🔥 Metadatos que Alembic necesita para autogenerar migraciones
 target_metadata = Base.metadata
 
 
+# --- MODO OFFLINE ---
 def run_migrations_offline():
     """Run migrations in 'offline' mode."""
     url = config.get_main_option("sqlalchemy.url")
@@ -62,6 +50,7 @@ def run_migrations_offline():
         context.run_migrations()
 
 
+# --- MODO ONLINE ---
 def run_migrations_online():
     """Run migrations in 'online' mode."""
     connectable = engine_from_config(
@@ -77,6 +66,7 @@ def run_migrations_online():
             context.run_migrations()
 
 
+# --- EJECUCIÓN ---
 if context.is_offline_mode():
     run_migrations_offline()
 else:
